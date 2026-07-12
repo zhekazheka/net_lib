@@ -23,6 +23,9 @@ set(NET_LIB_TESTS
     test_wire
     test_simulator
     test_handshake
+    test_channel
+    test_fragmentation
+    test_congestion
 )
 
 include(GoogleTest)

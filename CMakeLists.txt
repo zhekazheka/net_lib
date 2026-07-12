@@ -27,8 +27,11 @@ pkg_check_modules(sodium REQUIRED IMPORTED_TARGET libsodium)
 
 # ── Library ───────────────────────────────────────────────────
 add_library(net_lib STATIC
+    src/channel.cpp
+    src/congestion.cpp
     src/crypto.cpp
     src/endpoint.cpp
+    src/fragmentation.cpp
     src/handshake.cpp
     src/network_simulator.cpp
     src/replay.cpp
