@@ -8,9 +8,16 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 # ── Test executables ──────────────────────────────────────────
-add_executable(test_scaffold test_scaffold.cpp)
-target_link_libraries(test_scaffold PRIVATE net_lib GTest::gtest_main)
+set(NET_LIB_TESTS
+    test_scaffold
+    test_arena
+    test_pool
+    test_ring
+)
 
-# ── Register with CTest ──────────────────────────────────────
 include(GoogleTest)
-gtest_discover_tests(test_scaffold)
+foreach(test_name IN LISTS NET_LIB_TESTS)
+    add_executable(${test_name} ${test_name}.cpp)
+    target_link_libraries(${test_name} PRIVATE net_lib GTest::gtest_main)
+    gtest_discover_tests(${test_name})
+endforeach()
