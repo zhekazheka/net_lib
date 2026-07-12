@@ -1,0 +1,13 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(dod_core)
+
+# libsodium has no CMake package; recreate the imported pkg-config target the
+# exported net_lib-targets.cmake references for the static-lib link interface.
+find_dependency(PkgConfig)
+pkg_check_modules(sodium REQUIRED IMPORTED_TARGET libsodium)
+
+include("${CMAKE_CURRENT_LIST_DIR}/net_lib-targets.cmake")
+
+check_required_components(net_lib)
