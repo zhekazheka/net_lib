@@ -19,6 +19,8 @@ set(NET_LIB_TESTS
     test_socket
     test_crypto
     test_replay
+    test_sequence_buffer
+    test_wire
 )
 
 include(GoogleTest)

@@ -31,6 +31,7 @@ add_library(net_lib STATIC
     src/endpoint.cpp
     src/replay.cpp
     src/socket.cpp
+    src/wire.cpp
 )
 add_library(net::net_lib ALIAS net_lib)
 
