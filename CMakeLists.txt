@@ -29,6 +29,7 @@ pkg_check_modules(sodium REQUIRED IMPORTED_TARGET libsodium)
 add_library(net_lib STATIC
     src/crypto.cpp
     src/endpoint.cpp
+    src/network_simulator.cpp
     src/replay.cpp
     src/socket.cpp
     src/wire.cpp

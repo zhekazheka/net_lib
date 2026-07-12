@@ -21,6 +21,7 @@ set(NET_LIB_TESTS
     test_replay
     test_sequence_buffer
     test_wire
+    test_simulator
 )
 
 include(GoogleTest)
