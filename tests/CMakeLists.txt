@@ -17,6 +17,8 @@ set(NET_LIB_TESTS
     test_serialize
     test_endpoint
     test_socket
+    test_crypto
+    test_replay
 )
 
 include(GoogleTest)
