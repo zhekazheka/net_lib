@@ -26,6 +26,7 @@ set(NET_LIB_TESTS
     test_channel
     test_fragmentation
     test_congestion
+    test_ecs_scaffold
 )
 
 include(GoogleTest)
