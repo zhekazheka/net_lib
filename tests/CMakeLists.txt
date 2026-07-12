@@ -13,6 +13,8 @@ set(NET_LIB_TESTS
     test_arena
     test_pool
     test_ring
+    test_bit_stream
+    test_serialize
 )
 
 include(GoogleTest)
