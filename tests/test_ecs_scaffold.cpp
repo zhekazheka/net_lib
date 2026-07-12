@@ -1,6 +1,7 @@
 #include <atomic>
 #include <cstdint>
 #include <cstdlib>
+#include <dod_core/phase.hpp>
 #include <dod_core/query.hpp>
 #include <dod_core/scheduler.hpp>
 #include <dod_core/system.hpp>
@@ -50,12 +51,12 @@ namespace
 
 TEST(EcsScaffold, ScheduleBuildsAllPhases)
 {
-    net::TickSchedule schedule;
+    dod::Schedule schedule{0}; // single-threaded, zero-alloc dispatch
     net::add_transport_phases(schedule);
     ASSERT_EQ(schedule.phase_count(), 3u);
-    EXPECT_EQ(schedule.phase_name(0), "ingress");
-    EXPECT_EQ(schedule.phase_name(1), "process");
-    EXPECT_EQ(schedule.phase_name(2), "egress");
+    EXPECT_EQ(schedule.phase(0).name(), "ingress");
+    EXPECT_EQ(schedule.phase(1).name(), "process");
+    EXPECT_EQ(schedule.phase(2).name(), "egress");
 }
 
 // The egress phase's graph must leave update_governors and check_timeouts
@@ -99,8 +100,9 @@ TEST(EcsScaffold, PrespawnThenConnectDisconnectDoesNotAllocate)
     net::prespawn_peer_entities(world, 64);
 
     // Warm-up run: the first pass creates every EnTT pool the systems touch
-    // on this thread, so subsequent ticks allocate nothing.
-    net::TickSchedule schedule;
+    // on this thread, so subsequent ticks allocate nothing. worker_count 0 =
+    // dod_core's inline, allocation-free dispatch.
+    dod::Schedule schedule{0};
     net::add_transport_phases(schedule);
     schedule.run(world);
 
@@ -126,20 +128,20 @@ TEST(EcsScaffold, PrespawnThenConnectDisconnectDoesNotAllocate)
     EXPECT_EQ(g_alloc_count.load(), 0u);
 }
 
-TEST(EcsScaffold, TickScheduleRunsEntirelyOnCallingThread)
+TEST(EcsScaffold, ZeroWorkerScheduleRunsOnCallingThread)
 {
-    // net_lib's default execution is strictly single-threaded: TickSchedule
-    // spawns no threads and runs every system inline on the caller. (dod_core's
-    // own ThreadPool clamps to >= 1 worker and allocates per dispatch, which is
-    // why net_lib does not use it for the single-threaded default.)
+    // net_lib's default execution is single-threaded: a worker_count 0
+    // schedule runs every system inline on the caller (dod_core's zero-worker
+    // dispatch), which is what makes the per-tick path allocation-free.
     std::thread::id observed;
     dod::SystemGraph graph;
     graph.add_system(dod::System{"record_thread", [&observed](dod::View<net::TickContext>)
                                  { observed = std::this_thread::get_id(); }});
     ASSERT_TRUE(graph.build());
 
-    net::TickSchedule schedule;
-    schedule.add_phase("probe", std::move(graph));
+    dod::Schedule schedule{0};
+    EXPECT_EQ(schedule.worker_count(), 0u);
+    schedule.add_phase(dod::Phase{"probe", std::move(graph)});
 
     dod::World world;
     net::create_context_entity(world);

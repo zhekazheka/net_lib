@@ -80,56 +80,7 @@ void encrypt_and_stage(View<const OutboundStage, CryptoSendState> peers,
 
 } // namespace
 
-void TickSchedule::add_phase(std::string name, dod::SystemGraph graph)
-{
-    NET_ASSERT(graph.built(), "TickSchedule::add_phase: graph must be built()");
-
-    // Precompute a topological order once (Kahn) so run() is allocation-free.
-    const std::size_t count = graph.size();
-    std::vector<dod::NodeId> order;
-    order.reserve(count);
-    std::vector<std::size_t> remaining(count);
-    for (dod::NodeId id = 0; id < count; ++id)
-    {
-        remaining[id] = graph.dependency_count(id);
-    }
-    std::vector<dod::NodeId> ready = graph.roots();
-    while (!ready.empty())
-    {
-        const dod::NodeId id = ready.back();
-        ready.pop_back();
-        order.push_back(id);
-        for (const dod::NodeId dependent : graph.dependents(id))
-        {
-            if (--remaining[dependent] == 0)
-            {
-                ready.push_back(dependent);
-            }
-        }
-    }
-    NET_ASSERT(order.size() == count, "TickSchedule::add_phase: graph is not acyclic");
-
-    m_phases.push_back(PhaseEntry{std::move(name), std::move(graph), std::move(order)});
-}
-
-void TickSchedule::run(dod::World& world)
-{
-    for (PhaseEntry& entry : m_phases)
-    {
-        for (const dod::NodeId id : entry.order)
-        {
-            entry.graph.system(id)(world);
-        }
-    }
-}
-
-auto TickSchedule::phase_name(std::size_t index) const -> const std::string&
-{
-    NET_ASSERT(index < m_phases.size(), "TickSchedule::phase_name: invalid index");
-    return m_phases[index].name;
-}
-
-void add_transport_phases(TickSchedule& schedule)
+void add_transport_phases(dod::Schedule& schedule)
 {
     {
         dod::SystemGraph graph;
@@ -137,7 +88,7 @@ void add_transport_phases(TickSchedule& schedule)
         graph.add_system(dod::System{"process_handshakes", &process_handshakes});
         const bool built = graph.build();
         NET_ASSERT(built, "add_transport_phases: ingress graph has a cycle");
-        schedule.add_phase("ingress", std::move(graph));
+        schedule.add_phase(dod::Phase{"ingress", std::move(graph)});
     }
     {
         dod::SystemGraph graph;
@@ -145,7 +96,7 @@ void add_transport_phases(TickSchedule& schedule)
         graph.add_system(dod::System{"process_payloads", &process_payloads});
         const bool built = graph.build();
         NET_ASSERT(built, "add_transport_phases: process graph has a cycle");
-        schedule.add_phase("process", std::move(graph));
+        schedule.add_phase(dod::Phase{"process", std::move(graph)});
     }
     {
         dod::SystemGraph graph;
@@ -155,7 +106,7 @@ void add_transport_phases(TickSchedule& schedule)
         graph.add_system(dod::System{"encrypt_and_stage", &encrypt_and_stage});
         const bool built = graph.build();
         NET_ASSERT(built, "add_transport_phases: egress graph has a cycle");
-        schedule.add_phase("egress", std::move(graph));
+        schedule.add_phase(dod::Phase{"egress", std::move(graph)});
     }
 }
 
