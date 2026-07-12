@@ -33,5 +33,8 @@ include(GoogleTest)
 foreach(test_name IN LISTS NET_LIB_TESTS)
     add_executable(${test_name} ${test_name}.cpp)
     target_link_libraries(${test_name} PRIVATE net_lib GTest::gtest_main)
-    gtest_discover_tests(${test_name})
+    # PRE_TEST: enumerate cases when ctest runs, not during the build. The
+    # default POST_BUILD mode executes each freshly-linked binary as a build
+    # step, which races under parallel Ninja and intermittently fails the build.
+    gtest_discover_tests(${test_name} DISCOVERY_MODE PRE_TEST)
 endforeach()
