@@ -15,6 +15,8 @@ set(NET_LIB_TESTS
     test_ring
     test_bit_stream
     test_serialize
+    test_endpoint
+    test_socket
 )
 
 include(GoogleTest)
