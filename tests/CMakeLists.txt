@@ -22,6 +22,7 @@ set(NET_LIB_TESTS
     test_sequence_buffer
     test_wire
     test_simulator
+    test_handshake
 )
 
 include(GoogleTest)
